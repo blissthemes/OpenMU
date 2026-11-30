@@ -683,7 +683,7 @@ public readonly struct MagicEffectStatus
 public readonly struct MagicEffectStatusExtended
 {
     /// <summary>
-    /// Defines how a value changes its attribute (the aggregate type of the attribute system). When the effect has several kinds for one attribute, they are combined into one value: AddRaw if the effect adds a value before the factors or has a maximum, else AddFinal. Its factors are then part of the value and only count for its own values, e.g. a factor with only a finally added value gives that value.
+    /// Defines how a value changes its attribute (the aggregate type of the attribute system). When the effect has several kinds for one attribute, they are combined: the values added before the factors, a maximum and the factors into one AddRaw value, the values added after the factors into one AddFinal value. The factors only count for the effect's own values, e.g. a factor with only a finally added value gives that value.
     /// </summary>
     public enum ValueKind
     {
@@ -32072,11 +32072,37 @@ public readonly struct QuestProgressExtended
 
 
 /// <summary>
-/// Is sent by the server when: The server acknowledges the completion of a quest.
-/// Causes reaction on client side: The client shows the success and possibly requests for the next available quests.
+/// Is sent by the server when: The server acknowledges the completion of a quest, or refuses it because the rewards don't fit.
+/// Causes reaction on client side: When the quest was completed, the client shows the success and possibly requests for the next available quests. When it was refused, the client shows a message and disables the button to complete the quest.
 /// </summary>
 public readonly struct QuestCompletionResponse
 {
+    /// <summary>
+    /// Defines the result of a quest completion request.
+    /// </summary>
+    public enum QuestCompletionResult
+    {
+        /// <summary>
+        /// The quest wasn't completed.
+        /// </summary>
+            NotCompleted = 0,
+
+        /// <summary>
+        /// The quest was completed.
+        /// </summary>
+            Completed = 1,
+
+        /// <summary>
+        /// The quest wasn't completed, because the money of the rewards would exceed the money limit of the inventory.
+        /// </summary>
+            ZenLimitReached = 2,
+
+        /// <summary>
+        /// The quest wasn't completed, because the item rewards don't fit into the inventory.
+        /// </summary>
+            InventoryFull = 3,
+    }
+
     private readonly Memory<byte> _data;
 
     /// <summary>
@@ -32151,12 +32177,12 @@ public readonly struct QuestCompletionResponse
     }
 
     /// <summary>
-    /// Gets or sets the is quest completed.
+    /// Gets or sets the result.
     /// </summary>
-    public bool IsQuestCompleted
+    public QuestCompletionResponse.QuestCompletionResult Result
     {
-        get => this._data.Span[8..].GetBoolean();
-        set => this._data.Span[8..].SetBoolean(value);
+        get => (QuestCompletionResult)this._data.Span[8];
+        set => this._data.Span[8] = (byte)value;
     }
 
     /// <summary>
@@ -35250,6 +35276,92 @@ public readonly struct DiscordLinkCode
     /// <param name="packet">The packet as struct.</param>
     /// <returns>The packet as byte span.</returns>
     public static implicit operator Memory<byte>(DiscordLinkCode packet) => packet._data; 
+}
+
+
+/// <summary>
+/// Is sent by the server when: Right after the client sent a RoundTripRequest.
+/// Causes reaction on client side: The client takes the time since it sent the request with this token as the round trip time, e.g. to show the player's ping.
+/// </summary>
+public readonly struct RoundTripResponse
+{
+    private readonly Memory<byte> _data;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RoundTripResponse"/> struct.
+    /// </summary>
+    /// <param name="data">The underlying data.</param>
+    public RoundTripResponse(Memory<byte> data)
+        : this(data, true)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RoundTripResponse"/> struct.
+    /// </summary>
+    /// <param name="data">The underlying data.</param>
+    /// <param name="initialize">If set to <c>true</c>, the header data is automatically initialized and written to the underlying span.</param>
+    private RoundTripResponse(Memory<byte> data, bool initialize)
+    {
+        this._data = data;
+        if (initialize)
+        {
+            var header = this.Header;
+            header.Type = HeaderType;
+            header.Code = Code;
+            header.Length = (byte)Math.Min(data.Length, Length);
+            header.SubCode = SubCode;
+        }
+    }
+
+    /// <summary>
+    /// Gets the header type of this data packet.
+    /// </summary>
+    public static byte HeaderType => 0xC1;
+
+    /// <summary>
+    /// Gets the operation code of this data packet.
+    /// </summary>
+    public static byte Code => 0xF5;
+
+    /// <summary>
+    /// Gets the operation sub-code of this data packet.
+    /// The <see cref="Code" /> is used as a grouping key.
+    /// </summary>
+    public static byte SubCode => 0x0D;
+
+    /// <summary>
+    /// Gets the initial length of this data packet. When the size is dynamic, this value may be bigger than actually needed.
+    /// </summary>
+    public static int Length => 8;
+
+    /// <summary>
+    /// Gets the header of this packet.
+    /// </summary>
+    public C1HeaderWithSubCode Header => new (this._data);
+
+    /// <summary>
+    /// Gets or sets the token of the request.
+    /// </summary>
+    public uint Token
+    {
+        get => ReadUInt32LittleEndian(this._data.Span[4..]);
+        set => WriteUInt32LittleEndian(this._data.Span[4..], value);
+    }
+
+    /// <summary>
+    /// Performs an implicit conversion from a Memory of bytes to a <see cref="RoundTripResponse"/>.
+    /// </summary>
+    /// <param name="packet">The packet as span.</param>
+    /// <returns>The packet as struct.</returns>
+    public static implicit operator RoundTripResponse(Memory<byte> packet) => new (packet, false);
+
+    /// <summary>
+    /// Performs an implicit conversion from <see cref="RoundTripResponse"/> to a Memory of bytes.
+    /// </summary>
+    /// <param name="packet">The packet as struct.</param>
+    /// <returns>The packet as byte span.</returns>
+    public static implicit operator Memory<byte>(RoundTripResponse packet) => packet._data; 
 }
 
 

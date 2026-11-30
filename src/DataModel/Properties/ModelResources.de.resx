@@ -1785,6 +1785,36 @@
   <data name="MiniGameReward_Rank_Caption" xml:space="preserve">
     <value>Rang</value>
   </data>
+  <data name="MiniGameReward_MaximumRank_Caption" xml:space="preserve">
+    <value>Maximaler Rang</value>
+  </data>
+  <data name="MiniGameReward_MaximumRank_Description" xml:space="preserve">
+    <value>Wenn gesetzt, gilt die Belohnung für die Ränge von Rang bis zu diesem Rang; andernfalls nur für Rang.</value>
+  </data>
+  <data name="MiniGameReward_MinimumRankedPlayers_Caption" xml:space="preserve">
+    <value>Minimale Anzahl platzierter Spieler</value>
+  </data>
+  <data name="MiniGameReward_MinimumRankedPlayers_Description" xml:space="preserve">
+    <value>Die Belohnung gilt nur, wenn mindestens so viele Spieler platziert sind.</value>
+  </data>
+  <data name="MiniGameReward_MaximumRankedPlayers_Caption" xml:space="preserve">
+    <value>Maximale Anzahl platzierter Spieler</value>
+  </data>
+  <data name="MiniGameReward_MaximumRankedPlayers_Description" xml:space="preserve">
+    <value>Die Belohnung gilt nur, wenn höchstens so viele Spieler platziert sind.</value>
+  </data>
+  <data name="MiniGameReward_MinimumRankPercentage_Caption" xml:space="preserve">
+    <value>Minimaler Rang-Prozentsatz</value>
+  </data>
+  <data name="MiniGameReward_MinimumRankPercentage_Description" xml:space="preserve">
+    <value>Die Belohnung gilt nur, wenn der Rang-Prozentsatz (Rang * 100 / platzierte Spieler, abgerundet) mindestens diesen Wert hat.</value>
+  </data>
+  <data name="MiniGameReward_MaximumRankPercentage_Caption" xml:space="preserve">
+    <value>Maximaler Rang-Prozentsatz</value>
+  </data>
+  <data name="MiniGameReward_MaximumRankPercentage_Description" xml:space="preserve">
+    <value>Die Belohnung gilt nur, wenn der Rang-Prozentsatz (Rang * 100 / platzierte Spieler, abgerundet) höchstens diesen Wert hat.</value>
+  </data>
   <data name="MiniGameReward_RewardType_Caption" xml:space="preserve">
     <value>Belohnungstyp</value>
   </data>
@@ -1982,6 +2012,12 @@
   </data>
   <data name="MonsterDefinition_NumberOfMaximumItemDrops_Caption" xml:space="preserve">
     <value>Maximale Anzahl an Gegenstands-Drops</value>
+  </data>
+  <data name="MonsterDefinition_DropsNoZen_Caption" xml:space="preserve">
+    <value>Lässt kein Zen fallen</value>
+  </data>
+  <data name="MonsterDefinition_DropsNoZen_Description" xml:space="preserve">
+    <value>Wenn aktiviert, lässt das Monster beim Tod kein Zen fallen; die Gegenstands-Drops bleiben unverändert. Für Monster, die nur durch ihr Event belohnt werden.</value>
   </data>
   <data name="MonsterDefinition_NpcWindow_Caption" xml:space="preserve">
     <value>NPC-Fenster</value>
@@ -3716,5 +3752,32 @@
   </data>
   <data name="WeightedValue_Weight_Caption" xml:space="preserve">
     <value>Gewichtung</value>
+  </data>
+  <data name="SimpleCraftingSettings_ResultItemExcellentOptionCountTable_Caption" xml:space="preserve">
+    <value>Tabelle der Anzahl exzellenter Optionen des Ergebnisses</value>
+  </data>
+  <data name="SimpleCraftingSettings_ResultItemSocketCountTable_Caption" xml:space="preserve">
+    <value>Tabelle der Sockelanzahl des Ergebnisses</value>
+  </data>
+  <data name="CastleSiegeConfiguration_LordsMixLimit_Caption" xml:space="preserve">
+    <value>Lord's-Mix-Limit</value>
+  </data>
+  <data name="CastleSiegeData_LordsMixCount_Caption" xml:space="preserve">
+    <value>Anzahl der Lord's Mixes</value>
+  </data>
+  <data name="CastleSiegeConfiguration_LordsMixLimitPeriod_Caption" xml:space="preserve">
+    <value>Zeitraum des Lord's-Mix-Limits</value>
+  </data>
+  <data name="CastleSiegeData_LordsMixCountDate_Caption" xml:space="preserve">
+    <value>Datum der Lord's-Mix-Anzahl</value>
+  </data>
+  <data name="ItemCraftingResultItem_ExcellentOptionChance_Caption" xml:space="preserve">
+    <value>Chance auf exzellente Optionen</value>
+  </data>
+  <data name="LordsMixLimitPeriod_Day_Caption" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="LordsMixLimitPeriod_SiegeCycle_Caption" xml:space="preserve">
+    <value>Belagerungszyklus</value>
   </data>
 </root>

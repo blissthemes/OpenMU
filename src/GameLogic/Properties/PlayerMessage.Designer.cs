@@ -1697,6 +1697,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The limit of the Lord&apos;s Mix is reached; it can be used again in the next period..
+        /// </summary>
+        public static string LordsMixLimitReached {
+            get {
+                return ResourceManager.GetString("LordsMixLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only the guild master of the guild which owns the castle can use the Lord&apos;s Mix..
+        /// </summary>
+        public static string LordsMixOnlyForCastleOwner {
+            get {
+                return ResourceManager.GetString("LordsMixOnlyForCastleOwner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This map is not available..
         /// </summary>
         public static string MapIsNotActive {
@@ -1909,6 +1927,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string MoneyInfo {
             get {
                 return ResourceManager.GetString("MoneyInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can&apos;t carry more zen..
+        /// </summary>
+        public static string MoneyPickupLimitReached {
+            get {
+                return ResourceManager.GetString("MoneyPickupLimitReached", resourceCulture);
             }
         }
         
@@ -2849,6 +2876,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You have reached your Zen limit. Can&apos;t complete the quest..
+        /// </summary>
+        public static string QuestZenLimitReached {
+            get {
+                return ResourceManager.GetString("QuestZenLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Selected Item is not a stacked Jewel..
         /// </summary>
         public static string SelectedItemIsNotStackedJewel {
@@ -3146,6 +3182,33 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You can&apos;t change the Zen of the trade, the Zen in the window would exceed your Zen limit. Cancel the trade to get it back..
+        /// </summary>
+        public static string TradeZenChangeRefused {
+            get {
+                return ResourceManager.GetString("TradeZenChangeRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trade cancelled: the received Zen would exceed your Zen limit..
+        /// </summary>
+        public static string TradeZenLimitReached {
+            get {
+                return ResourceManager.GetString("TradeZenLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trade cancelled: {0} can&apos;t receive that much Zen, it would exceed the Zen limit..
+        /// </summary>
+        public static string TradeZenLimitReachedByPartner {
+            get {
+                return ResourceManager.GetString("TradeZenLimitReachedByPartner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to [{0}] Account of {1} has been unbanned..
         /// </summary>
         public static string UnbanAccountOfCharacterResult {
@@ -3306,5 +3369,23 @@ namespace MUnique.OpenMU.GameLogic.Properties {
                 return ResourceManager.GetString("YourChatBanRemovedByGameMaster", resourceCulture);
             }
         }
+
+        /// <summary>Gets the localized CastleSiegeWarpNotPossible text.</summary>
+        public static string CastleSiegeWarpNotPossible => ResourceManager.GetString("CastleSiegeWarpNotPossible", resourceCulture)!;
+
+        /// <summary>Gets the localized LandOfTrialsClosed text.</summary>
+        public static string LandOfTrialsClosed => ResourceManager.GetString("LandOfTrialsClosed", resourceCulture)!;
+
+        /// <summary>Gets the localized MobilityTalismanNoPlaceSaved text.</summary>
+        public static string MobilityTalismanNoPlaceSaved => ResourceManager.GetString("MobilityTalismanNoPlaceSaved", resourceCulture)!;
+
+        /// <summary>Gets the localized MobilityTalismanPlaceSaved text.</summary>
+        public static string MobilityTalismanPlaceSaved => ResourceManager.GetString("MobilityTalismanPlaceSaved", resourceCulture)!;
+
+        /// <summary>Gets the localized MobilityTalismanReturnBlocked text.</summary>
+        public static string MobilityTalismanReturnBlocked => ResourceManager.GetString("MobilityTalismanReturnBlocked", resourceCulture)!;
+
+        /// <summary>Gets the localized MobilityTalismanReturnPending text.</summary>
+        public static string MobilityTalismanReturnPending => ResourceManager.GetString("MobilityTalismanReturnPending", resourceCulture)!;
     }
 }

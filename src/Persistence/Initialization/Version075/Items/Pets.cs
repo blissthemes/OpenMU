@@ -42,7 +42,9 @@ public class Pets : InitializerBase
             1,
             LocalizedString.FromResource(() => ItemNames.Imp),
             28,
-            (Stats.AttackDamageIncrease, 1.3f, AggregateType.Multiplicate));
+            (Stats.IsImpEquipped, 1.0f, AggregateType.AddRaw),
+            (Stats.AttackDamageIncrease, 1.3f, AggregateType.Multiplicate),
+            (Stats.HealthLossAfterDealtHit, 3.0f, AggregateType.AddRaw));
         this.AddItemToJewelItemDrop(imp);
         var uniria = this.CreatePet(
             2,
@@ -67,7 +69,7 @@ public class Pets : InitializerBase
         pet.DropsFromMonsters = true;
         pet.Durability = 255;
         pet.ItemSlot = this.GameConfiguration.ItemSlotTypes.First(st => st.ItemSlots.Contains(8));
-        this.GameConfiguration.DetermineCharacterClasses(true, true, true).ForEach(pet.QualifiedCharacters.Add);
+        this.GameConfiguration.DetermineCharacterClasses(CharacterClasses.DarkWizard | CharacterClasses.DarkKnight | CharacterClasses.FairyElf).ForEach(pet.QualifiedCharacters.Add);
 
         this.CreateItemRequirementIfNeeded(pet, Stats.Level, dropLevelAndLevelRequirement);
 

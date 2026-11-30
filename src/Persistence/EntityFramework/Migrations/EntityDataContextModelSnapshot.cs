@@ -698,6 +698,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<Guid?>("LandOfTrialsMapDefinitionId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("LordsMixLimit")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LordsMixLimitPeriod")
+                        .HasColumnType("integer");
+
                     b.Property<int>("MaxAttackingGuilds")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -766,6 +772,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<bool>("IsOccupied")
                         .HasColumnType("boolean");
+
+                    b.Property<int>("LordsMixCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("LordsMixCountDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("OwnerGuildId")
                         .HasColumnType("uuid");
@@ -2528,6 +2540,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<byte?>("Durability")
                         .HasColumnType("smallint");
 
+                    b.Property<byte?>("ExcellentOptionChance")
+                        .HasColumnType("smallint");
+
                     b.Property<Guid?>("ItemDefinitionId")
                         .HasColumnType("uuid");
 
@@ -3799,8 +3814,23 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<Guid?>("ItemRewardId")
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("MaximumRank")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaximumRankPercentage")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaximumRankedPlayers")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("MiniGameDefinitionId")
                         .HasColumnType("uuid");
+
+                    b.Property<int?>("MinimumRankPercentage")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MinimumRankedPlayers")
+                        .HasColumnType("integer");
 
                     b.Property<int?>("Rank")
                         .HasColumnType("integer");
@@ -3943,6 +3973,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<string>("Designation")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<bool>("DropsNoZen")
+                        .HasColumnType("boolean");
 
                     b.Property<Guid?>("GameConfigurationId")
                         .HasColumnType("uuid");
@@ -4370,6 +4403,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<byte>("ResultItemExcellentOptionChance")
                         .HasColumnType("smallint");
 
+                    b.Property<Guid?>("ResultItemExcellentOptionCountTableId")
+                        .HasColumnType("uuid");
+
                     b.Property<byte>("ResultItemLuckOptionChance")
                         .HasColumnType("smallint");
 
@@ -4381,6 +4417,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<byte>("ResultItemSkillChance")
                         .HasColumnType("smallint");
+
+                    b.Property<Guid?>("ResultItemSocketCountTableId")
+                        .HasColumnType("uuid");
 
                     b.Property<byte>("SuccessPercent")
                         .HasColumnType("smallint");
@@ -4401,6 +4440,10 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ResultItemExcellentOptionCountTableId");
+
+                    b.HasIndex("ResultItemSocketCountTableId");
 
                     b.ToTable("SimpleCraftingSettings", "config");
                 });
@@ -6586,6 +6629,21 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Navigation("RawItemReward");
 
                     b.Navigation("RawSkillReward");
+                });
+
+            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.SimpleCraftingSettings", b =>
+                {
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable", "RawResultItemExcellentOptionCountTable")
+                        .WithMany()
+                        .HasForeignKey("ResultItemExcellentOptionCountTableId");
+
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable", "RawResultItemSocketCountTable")
+                        .WithMany()
+                        .HasForeignKey("ResultItemSocketCountTableId");
+
+                    b.Navigation("RawResultItemExcellentOptionCountTable");
+
+                    b.Navigation("RawResultItemSocketCountTable");
                 });
 
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.Skill", b =>

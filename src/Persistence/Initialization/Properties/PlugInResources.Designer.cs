@@ -403,14 +403,14 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This update adds the Hawk and Goat Figurines and the (Golden) Oak and Maple Charms, which give their bonuses while they're used inside the inventory..
+        ///   Looks up a localized string similar to This update adds the Hawk and Goat Figurines and the (Golden) Oak and Maple Charms, which give their bonuses while they&apos;re used inside the inventory..
         /// </summary>
         public static string AddFigurinesAndCharmsUpdatePlugIn_Description {
             get {
                 return ResourceManager.GetString("AddFigurinesAndCharmsUpdatePlugIn_Description", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Add the figurines and charms.
         /// </summary>
@@ -419,7 +419,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("AddFigurinesAndCharmsUpdatePlugIn_Name", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Adds the Fire Blast skill (active in castle siege) to a created dark lord character..
         /// </summary>
@@ -763,6 +763,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Adds the Lord&apos;s Mix to the castle senior: once per day, the guild master of the guild which owns the castle mixes 30 Jewels of Guardian, a Packed Jewel of Bless and a Packed Jewel of Soul (30 jewels each) and 1,000,000,000 zen into an excellent weapon or armor with two to four excellent options, or a normal one. Sets the limit of one mix per day, if there&apos;s no limit yet..
+        /// </summary>
+        public static string AddLordsMixUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("AddLordsMixUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lord&apos;s Mix.
+        /// </summary>
+        public static string AddLordsMixUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("AddLordsMixUpdatePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Makes Market Union Member Julia (547) a working warp NPC between Lorencia and the Loren Market, on both sides, instead of an empty merchant..
         /// </summary>
         public static string AddLorenMarketJuliaWarpPlugIn_Description {
@@ -903,6 +921,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         public static string AddMovementSpeedAttributesPlugInBase_Name {
             get {
                 return ResourceManager.GetString("AddMovementSpeedAttributesPlugInBase_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adds the attributes which define the party experience (the multiplier for each additional party member, and a bonus for set parties) with default values which keep the current party experience: 1.05 for each additional member, and no set party bonus. Existing values are not changed..
+        /// </summary>
+        public static string AddPartyExperienceBonusAttributesPlugInBase_Description {
+            get {
+                return ResourceManager.GetString("AddPartyExperienceBonusAttributesPlugInBase_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add party experience bonus attributes.
+        /// </summary>
+        public static string AddPartyExperienceBonusAttributesPlugInBase_Name {
+            get {
+                return ResourceManager.GetString("AddPartyExperienceBonusAttributesPlugInBase_Name", resourceCulture);
             }
         }
         
@@ -1375,6 +1411,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This update adds the Worn Horseshoe, which increases the item drop rate by 20 % while it&apos;s used inside the inventory..
+        /// </summary>
+        public static string AddWornHorseshoeUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("AddWornHorseshoeUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add the worn horseshoe.
+        /// </summary>
+        public static string AddWornHorseshoeUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("AddWornHorseshoeUpdatePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Extends the default Ice Arrow freeze duration, and adds its reduction on successful hits. Customized durations are left unchanged. Also aligns Ice Arrow Str, Chain Drive Str, Strike of Destruction Str and Poison Str with their base skills magic effects..
         /// </summary>
         public static string AdjustIceArrowFreezeDurationUpdatePlugIn_Description {
@@ -1447,6 +1501,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The Illusion Temple update left the NPC of the stone statue and of the two item storages unset in the configuration of their talk plug-ins, so talking to them did nothing. This update sets the NPCs which are still unset...
+        /// </summary>
+        public static string ConfigureIllusionTempleNpcTalkPlugInsUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("ConfigureIllusionTempleNpcTalkPlugInsUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Configure Illusion Temple NPCs.
+        /// </summary>
+        public static string ConfigureIllusionTempleNpcTalkPlugInsUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("ConfigureIllusionTempleNpcTalkPlugInsUpdatePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This update configures the NPCs of the plugins which handle talking to an NPC, e.g. the reset NPC or the Blood Castle Archangel..
         /// </summary>
         public static string ConfigureNpcTalkPlugInsPlugIn_Description {
@@ -1515,6 +1587,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         public static string DataInitialization095d_Name {
             get {
                 return ResourceManager.GetString("DataInitialization095d_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Configures the Devil Square rewards by tiers, so that every ranked player gets a reward instead of only the ranks 1 to 4: up to six players by rank, with more players by rank percentage. The amounts of the ranks 1 to 4 are kept as the amounts of the tiers 1 to 4..
+        /// </summary>
+        public static string DevilSquareRewardTiersUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("DevilSquareRewardTiersUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Devil Square rewards for every rank.
+        /// </summary>
+        public static string DevilSquareRewardTiersUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("DevilSquareRewardTiersUpdatePlugIn_Name", resourceCulture);
             }
         }
         
@@ -2041,6 +2131,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This update removes the drop level of the Flame of Condor, which was higher than the level of the monsters of the Barracks of Balgass and prevented the item from dropping..
+        /// </summary>
+        public static string FixFlameOfCondorDropLevelUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("FixFlameOfCondorDropLevelUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let the Flame of Condor drop.
+        /// </summary>
+        public static string FixFlameOfCondorDropLevelUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("FixFlameOfCondorDropLevelUpdatePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This update adds Dark Horse options, fixes Gold Fenrir options and Soul Barrier effects..
         /// </summary>
         public static string FixHorseFenrirOptionsSoulBarrierPlugIn_Description {
@@ -2217,6 +2325,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         public static string FixMaxManaAndAbilityJewelryOptionsUpdateSeason6_Name {
             get {
                 return ResourceManager.GetString("FixMaxManaAndAbilityJewelryOptionsUpdateSeason6_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The zen of the monsters killed in a mini game is dropped like anywhere else instead of being added to the inventory. This update removes the zen drop from the maps whose monsters give no zen (Devil Square, Illusion Temple) and marks the event monsters which drop no zen (Doppelganger, Imperial Guardian, Kanturu)..
+        /// </summary>
+        public static string FixMiniGameZenDropsUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("FixMiniGameZenDropsUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix the zen drops in the mini games.
+        /// </summary>
+        public static string FixMiniGameZenDropsUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("FixMiniGameZenDropsUpdatePlugIn_Name", resourceCulture);
             }
         }
         
@@ -2851,6 +2977,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Updates wing flight attributes, pet hit tolls, and skill-specific hit tolls for Season Six..
+        /// </summary>
+        public static string UpdateWingAndPetHitTollsPlugIn_Description {
+            get {
+                return ResourceManager.GetString("UpdateWingAndPetHitTollsPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Update wing and pet hit tolls.
+        /// </summary>
+        public static string UpdateWingAndPetHitTollsPlugIn_Name {
+            get {
+                return ResourceManager.GetString("UpdateWingAndPetHitTollsPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to This update adds the following skills: Wizardry Enhance, Increase Health, Increase Block, Ignore Defense..
         /// </summary>
         public static string WizEnhanceAndRagefighterSkillsUpdatePlugIn_Description {
@@ -2867,5 +3011,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("WizEnhanceAndRagefighterSkillsUpdatePlugIn_Name", resourceCulture);
             }
         }
+
+        /// <summary>Gets the localized AddTalismanOfMobilityUpdatePlugIn_Description text.</summary>
+        public static string AddTalismanOfMobilityUpdatePlugIn_Description => ResourceManager.GetString("AddTalismanOfMobilityUpdatePlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized AddTalismanOfMobilityUpdatePlugIn_Name text.</summary>
+        public static string AddTalismanOfMobilityUpdatePlugIn_Name => ResourceManager.GetString("AddTalismanOfMobilityUpdatePlugIn_Name", resourceCulture)!;
     }
 }
