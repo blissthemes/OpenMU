@@ -8,16 +8,15 @@ using System.Runtime.InteropServices;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic;
-using MUnique.OpenMU.GameLogic.Attributes;
-using MUnique.OpenMU.Persistence.Initialization.Items;
 using MUnique.OpenMU.Persistence.Initialization.Skills;
 using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Maps;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
 /// ProMU gameplay quality of life update: separates the quest NPC "Luke the Helper" (258) from the buffing
-/// Shadow Phantom Soldier (257), makes bolts/arrows free, removes the spiders of Noria and
+/// Shadow Phantom Soldier (257), removes the spiders of Noria and
 /// makes potions and apples sold in stacks.
+/// Free bolts/arrows were reverted (they forced Infinity Arrow mana tax permanently via AmmunitionConsumptionRate=0).
 /// </summary>
 /// <remarks>
 /// New databases get these changes through the initialization of the game configuration.
@@ -36,7 +35,7 @@ public class PromuGameplayQolUpdatePlugIn : UpdatePlugInBase
     /// <summary>
     /// The plug in description.
     /// </summary>
-    internal const string PlugInDescription = "Moves the quests of the Shadow Phantom Soldier (257) to the new NPC Luke the Helper (258) and spawns him next to each Shadow Phantom Soldier, so that the soldier only buffs. Bolts and arrows are not consumed anymore. Removes the spiders of Noria. Apples, healing/mana potions and antidotes are sold and stacked up to 255 (antidote 10).";
+    internal const string PlugInDescription = "Moves the quests of the Shadow Phantom Soldier (257) to the new NPC Luke the Helper (258) and spawns him next to each Shadow Phantom Soldier, so that the soldier only buffs. Removes the spiders of Noria. Apples, healing/mana potions and antidotes are sold and stacked up to 255 (antidote 10).";
 
     private const short ShadowPhantomNumber = 257;
     private const short LukeTheHelperNumber = 258;
@@ -101,7 +100,6 @@ public class PromuGameplayQolUpdatePlugIn : UpdatePlugInBase
 
         AddQuestNpcSpawns(context, gameConfiguration, questNpc);
         await RemoveNoriaSpidersAsync(context, gameConfiguration).ConfigureAwait(false);
-        ApplyFreeAmmunition(gameConfiguration);
         await ApplyPotionStacksAsync(context, gameConfiguration).ConfigureAwait(false);
     }
 
@@ -154,18 +152,6 @@ public class PromuGameplayQolUpdatePlugIn : UpdatePlugInBase
         buff.MagicEffectDefinition = buffEffect;
         buff.MaximumLevel = 220;
         shadowPhantom.Buffs.Add(buff);
-    }
-
-    private static void ApplyFreeAmmunition(GameConfiguration gameConfiguration)
-    {
-        var bows = gameConfiguration.Items.Where(i => i.Group == (byte)ItemGroups.Bows && !i.IsAmmunition);
-        foreach (var bow in bows)
-        {
-            foreach (var powerUp in bow.BasePowerUpAttributes.Where(p => p.TargetAttribute?.Id == Stats.AmmunitionConsumptionRate.Id))
-            {
-                powerUp.BaseValue = 0;
-            }
-        }
     }
 
     private static bool IsStackedPotion(ItemDefinition? definition)

@@ -1,4 +1,4 @@
-﻿// <copyright file="AttackableExtensions.cs" company="MUnique">
+// <copyright file="AttackableExtensions.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -551,7 +551,9 @@ public static class AttackableExtensions
     {
         if (attacker is Player)
         {
-            // ProMU QoL — Bolt/Arrow not consumed.
+            // ProMU QoL: do not reduce arrow/bolt durability for players.
+            // Keep AmmunitionConsumptionRate at 1 on bows so SkillExtraManaCost stays gated by Infinity Arrow
+            // (ClassFairyElf: SkillExtraManaCost *= 0^rate). Setting rate=0 permanently re-enables the mana tax.
             return;
         }
 
