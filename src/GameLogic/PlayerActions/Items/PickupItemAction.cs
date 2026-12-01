@@ -41,6 +41,13 @@ public class PickupItemAction
     {
         await using var transaction = await AcquireAccountLockAsync(player).ConfigureAwait(false);
         var droppedLocateable = player.CurrentMap?.GetDrop(dropId);
+        if (droppedLocateable is not null && player.PlayerState.CurrentState.IsTradeOpened())
+        {
+            // See PlayerState.IsTradeOpened why the inventory can't change during a trade.
+            LogRefusal(player, droppedLocateable, "trade is opened");
+            await player.InvokeViewPlugInAsync<IItemPickUpFailedPlugIn>(p => p.ItemPickUpFailedAsync(ItemPickFailReason.General)).ConfigureAwait(false);
+            return;
+        }
 
         switch (droppedLocateable)
         {
