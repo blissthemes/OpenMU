@@ -34,6 +34,14 @@ public sealed class Party : AsyncDisposable
     private readonly Task? _healthUpdateTask;
     private CancellationTokenSource? _healthUpdateCts;
 
+    /// <summary>
+    /// The last level per member which was sent out with the party list, keyed by member instance.
+    /// Written by <see cref="SendPartyListAsync"/> and the health update loop; guarded by
+    /// <see cref="_lastSentLevelsLock"/>.
+    /// </summary>
+    private readonly Dictionary<IPartyMember, int> _lastSentLevels = new();
+    private readonly object _lastSentLevelsLock = new();
+
     private IPartyMember[] _partyMembers = [];
 
     /// <summary>
@@ -141,6 +149,46 @@ public sealed class Party : AsyncDisposable
         // The health values of the view plugins are recalculated per index on each update, so they need no handling here.
         await this.SendPartyListAsync().ConfigureAwait(false);
         return true;
+    }
+
+    /// <summary>
+    /// Ensures <paramref name="member"/> is the party master at list index 0.
+    /// Used when reclaiming an offlevel character that held leadership before disconnect.
+    /// </summary>
+    /// <param name="member">The member who should be party master.</param>
+    /// <returns>True when mastership was applied or already correct; false when the member is not in this party or offline.</returns>
+    public async ValueTask<bool> EnsureMasterAsync(IPartyMember member)
+    {
+        if (!member.IsConnected)
+        {
+            return false;
+        }
+
+        if (Equals(this.PartyMaster, member)
+            && this._partyMembers.Length > 0
+            && ReferenceEquals(this._partyMembers[0], member))
+        {
+            return true;
+        }
+
+        var index = Array.IndexOf(this._partyMembers, member);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        if (index == 0)
+        {
+            lock (this._writeLock)
+            {
+                this.PartyMaster = member;
+            }
+
+            await this.SendPartyListAsync().ConfigureAwait(false);
+            return true;
+        }
+
+        return await this.ChangeMasterAsync(member).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -601,6 +649,14 @@ public sealed class Party : AsyncDisposable
 
     private async ValueTask SendPartyListAsync()
     {
+        lock (this._lastSentLevelsLock)
+        {
+            foreach (var member in this._partyMembers)
+            {
+                this._lastSentLevels[member] = member.Level;
+            }
+        }
+
         foreach (var member in this._partyMembers)
         {
             try
@@ -612,6 +668,42 @@ public sealed class Party : AsyncDisposable
             {
                 this._logger.LogDebug(ex, "Error sending party list to {Name}", member.Name);
             }
+        }
+    }
+
+    /// <summary>
+    /// Checks if the level of any current member differs from the level which was last sent
+    /// with the party list, and updates the remembered levels. Members which are seen for the
+    /// first time are just remembered - their level was already sent when they joined.
+    /// </summary>
+    /// <returns><c>True</c>, if a member level changed since the last check.</returns>
+    private bool HasPartyLevelChanged()
+    {
+        lock (this._lastSentLevelsLock)
+        {
+            var changed = false;
+            foreach (var member in this._partyMembers)
+            {
+                if (!this._lastSentLevels.TryGetValue(member, out var lastLevel))
+                {
+                    this._lastSentLevels[member] = member.Level;
+                }
+                else if (lastLevel != member.Level)
+                {
+                    this._lastSentLevels[member] = member.Level;
+                    changed = true;
+                }
+            }
+
+            if (this._lastSentLevels.Count > this._partyMembers.Length)
+            {
+                foreach (var removed in this._lastSentLevels.Keys.Except(this._partyMembers).ToList())
+                {
+                    this._lastSentLevels.Remove(removed);
+                }
+            }
+
+            return changed;
         }
     }
 
@@ -631,6 +723,14 @@ public sealed class Party : AsyncDisposable
                         {
                             await plugIn.UpdatePartyHealthAsync().ConfigureAwait(false);
                         }
+                    }
+
+                    // The party list is the only packet which carries the member levels, and it's
+                    // normally only sent on membership changes. Resend it when a level changed
+                    // (e.g. by gaining experience), so open party windows stay up to date.
+                    if (this.HasPartyLevelChanged())
+                    {
+                        await this.SendPartyListAsync().ConfigureAwait(false);
                     }
                 }
                 catch (Exception ex)

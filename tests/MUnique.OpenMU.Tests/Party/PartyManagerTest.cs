@@ -225,6 +225,114 @@ public class PartyManagerTest
         Assert.That(member1.Party, Is.Null);
     }
 
+    /// <summary>
+    /// Offlevel stop → reclaim: former master rejoins below the next online member who becomes leader.
+    /// </summary>
+    [Test]
+    public async ValueTask OnMemberReconnected_AfterOfflevelStop_DemotesFormerMaster()
+    {
+        var members = new Player[5];
+        for (var i = 0; i < members.Length; i++)
+        {
+            members[i] = await this.CreatePartyMemberAsync().ConfigureAwait(false);
+            var character = members[i].SelectedCharacter!;
+            character.Id = Guid.NewGuid();
+            character.Name = $"Member{i}";
+        }
+
+        var party = this._partyManager.CreateParty();
+        foreach (var member in members)
+        {
+            await party.AddAsync(member).ConfigureAwait(false);
+        }
+
+        var master = members[0];
+        Assert.That(party.PartyMaster, Is.SameAs(master));
+
+        // Real client goes offlevel: slot reserved, then ghost rejoins as the live member.
+        await party.LeaveTemporarilyAsync(master).ConfigureAwait(false);
+        var ghost = await this.CreatePartyMemberAsync().ConfigureAwait(false);
+        ghost.SelectedCharacter!.Id = master.SelectedCharacter!.Id;
+        ghost.SelectedCharacter.Name = master.SelectedCharacter.Name;
+        await this._partyManager.OnMemberReconnectedAsync(ghost).ConfigureAwait(false);
+        Assert.That(party.PartyMaster, Is.SameAs(ghost));
+        Assert.That(party.PartyList[0], Is.SameAs(ghost));
+
+        // Reclaim login stops the ghost (LeaveTemporarily) then the real client enters the world.
+        await party.LeaveTemporarilyAsync(ghost).ConfigureAwait(false);
+        var stopSnapshot = (OfflinePartyMember)party.PartyList[0];
+        Assert.That(stopSnapshot.WasPartyMaster, Is.True);
+        stopSnapshot.TransferMasterOnReclaim = true;
+
+        var reclaim = await this.CreatePartyMemberAsync().ConfigureAwait(false);
+        reclaim.SelectedCharacter!.Id = master.SelectedCharacter.Id;
+        reclaim.SelectedCharacter.Name = master.SelectedCharacter.Name;
+        await this._partyManager.OnMemberReconnectedAsync(reclaim).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(party.PartyList, Has.Count.EqualTo(5));
+            Assert.That(party.PartyList[0], Is.SameAs(members[1]));
+            Assert.That(party.PartyMaster, Is.SameAs(members[1]));
+            Assert.That(party.PartyList[1], Is.SameAs(reclaim));
+        });
+    }
+
+    /// <summary>
+    /// Reserved offline slots expire when the character is not entered in time.
+    /// </summary>
+    [Test]
+    public async ValueTask ScheduleOfflineSlotExpiry_KicksSnapshotWhenNotReclaimed()
+    {
+        var (party, member1, member2) = await this.CreatePartyWithTwoMembersAsync().ConfigureAwait(false);
+        member1.SelectedCharacter!.Id = Guid.NewGuid();
+        member1.SelectedCharacter.Name = "Master";
+        await party.LeaveTemporarilyAsync(member1).ConfigureAwait(false);
+        var snapshot = (OfflinePartyMember)party.PartyList[0];
+
+        this._partyManager.ScheduleOfflineSlotExpiry(snapshot, TimeSpan.FromMilliseconds(50));
+        await Task.Delay(200).ConfigureAwait(false);
+
+        Assert.That(party.PartyList, Does.Not.Contain(snapshot));
+        Assert.That(member2.Party, Is.Null);
+    }
+
+    /// <summary>
+    /// <see cref="Party.EnsureMasterAsync"/> moves a non-first member to index 0 and sets PartyMaster.
+    /// </summary>
+    [Test]
+    public async ValueTask EnsureMaster_MovesMemberToIndexZero()
+    {
+        var (party, member1, member2) = await this.CreatePartyWithTwoMembersAsync().ConfigureAwait(false);
+        Assert.That(party.PartyMaster, Is.SameAs(member1));
+
+        var result = await party.EnsureMasterAsync(member2).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result, Is.True);
+            Assert.That(party.PartyList[0], Is.SameAs(member2));
+            Assert.That(party.PartyMaster, Is.SameAs(member2));
+            Assert.That(party.PartyList[1], Is.SameAs(member1));
+        });
+    }
+
+    /// <summary>
+    /// Nested offline snapshots keep <see cref="OfflinePartyMember.WasPartyMaster"/> across offlevel stop.
+    /// </summary>
+    [Test]
+    public async ValueTask LeaveTemporarily_PropagatesWasPartyMaster()
+    {
+        var (party, member1, _) = await this.CreatePartyWithTwoMembersAsync().ConfigureAwait(false);
+        await party.LeaveTemporarilyAsync(member1).ConfigureAwait(false);
+        var firstSnapshot = (OfflinePartyMember)party.PartyList[0];
+        Assert.That(firstSnapshot.WasPartyMaster, Is.True);
+
+        // Second temporary leave (offlevel ghost → reclaim snapshot) must still remember mastership.
+        var nested = new OfflinePartyMember(firstSnapshot);
+        Assert.That(nested.WasPartyMaster, Is.True);
+    }
+
     private async ValueTask<(Party Party, Player Member1, Player Member2)> CreatePartyWithTwoMembersAsync()
     {
         var member1 = await this.CreatePartyMemberAsync().ConfigureAwait(false);

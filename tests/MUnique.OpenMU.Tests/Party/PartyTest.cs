@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.MuHelper;
 using MUnique.OpenMU.GameLogic.PlayerActions.Party;
 using MUnique.OpenMU.GameLogic.Views.Party;
@@ -278,6 +279,25 @@ public class PartyTest
 
         Mock.Get(toRequest.ViewPlugIns.GetPlugIn<IShowPartyRequestPlugIn>()!).Verify(v => v!.ShowPartyRequestAsync(player), Times.Once);
         Assert.That(toRequest.LastPartyRequester, Is.SameAs(player));
+    }
+
+    /// <summary>
+    /// Tests if the offline snapshot of a party member keeps the member's level, so the party
+    /// list can still show it while the member is temporarily offline.
+    /// </summary>
+    [Test]
+    public async ValueTask OfflineSnapshotKeepsLevelAsync()
+    {
+        var party = await this.CreatePartyWithMembersAsync(2).ConfigureAwait(false);
+        var member1 = (Player)party.PartyList[0];
+        member1.Attributes![Stats.Level] = 123;
+
+        await party.LeaveTemporarilyAsync(member1).ConfigureAwait(false);
+
+        var snapshot = party.PartyList[0];
+        Assert.That(snapshot, Is.InstanceOf<OfflinePartyMember>());
+        Assert.That(snapshot.Level, Is.EqualTo(123));
+        Assert.That(member1.Level, Is.EqualTo(123));
     }
 
     /// <summary>

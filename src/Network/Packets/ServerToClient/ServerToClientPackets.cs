@@ -5005,6 +5005,15 @@ public readonly struct PartyMember
     }
 
     /// <summary>
+    /// Gets or sets the level.
+    /// </summary>
+    public ushort Level
+    {
+        get => ReadUInt16LittleEndian(this._data.Span[14..]);
+        set => WriteUInt16LittleEndian(this._data.Span[14..], value);
+    }
+
+    /// <summary>
     /// Gets or sets the current health.
     /// </summary>
     public uint CurrentHealth

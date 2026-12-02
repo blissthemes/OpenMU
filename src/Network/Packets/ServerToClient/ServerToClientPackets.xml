@@ -1920,6 +1920,11 @@
               <Name>PositionY</Name>
             </Field>
             <Field>
+              <Index>14</Index>
+              <Type>ShortLittleEndian</Type>
+              <Name>Level</Name>
+            </Field>
+            <Field>
               <Index>16</Index>
               <Type>IntegerLittleEndian</Type>
               <Name>CurrentHealth</Name>

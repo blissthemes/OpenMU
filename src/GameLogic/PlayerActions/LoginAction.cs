@@ -249,6 +249,19 @@ public class LoginAction
                 {
                     if (!await gameServerContext.LoginServer.TryLoginAsync(username, gameServerContext.Id).ConfigureAwait(false))
                     {
+                        // Classic client UX: first attempt while the ghost still holds a login slot shows
+                        // AlreadyConnected and ends the offline session (party slot kept via LeaveTemporarily);
+                        // the second attempt then logs in normally without demoting party leadership.
+                        try
+                        {
+                            await gameServerContext.LoginServer.LogOffAsync(username, gameServerContext.Id).ConfigureAwait(false);
+                        }
+                        catch (Exception ex)
+                        {
+                            player.Logger.LogWarning(ex, "Could not clear login registration before stopping offline session for {Username}.", username);
+                        }
+
+                        await player.GameContext.OfflinePlayerManager.StopAsync(username).ConfigureAwait(false);
                         context.Allowed = false;
                         await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.AccountAlreadyConnected)).ConfigureAwait(false);
                         await NotifyAlreadyLoggedInAsync(gameServerContext, username).ConfigureAwait(false);

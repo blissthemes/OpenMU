@@ -29,8 +29,11 @@ public sealed class OfflinePartyMember : IPartyMember
             OfflinePartyMember o => o.CharacterId,
             _ => Guid.Empty,
         };
+        this.WasPartyMaster = player.Party?.PartyMaster == player
+            || (player is OfflinePartyMember previous && previous.WasPartyMaster);
         this.CurrentHealth = player.CurrentHealth;
         this.MaximumHealth = player.MaximumHealth;
+        this.Level = player.Level;
         this.CurrentMap = player.CurrentMap;
         this.Position = player.Position;
         this.Logger = player?.Logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
@@ -41,6 +44,17 @@ public sealed class OfflinePartyMember : IPartyMember
     /// Gets the member disconnected time.
     /// </summary>
     public DateTime DisconnectedAtUtc { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether this member was the party master when the snapshot was taken.
+    /// </summary>
+    public bool WasPartyMaster { get; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a real-client reclaim should hand leadership to the
+    /// next online member (set when an <c>OfflinePlayer</c> session stops).
+    /// </summary>
+    public bool TransferMasterOnReclaim { get; set; }
 
     /// <inheritdoc />
     public Party? Party { get; set; }
@@ -56,6 +70,9 @@ public sealed class OfflinePartyMember : IPartyMember
 
     /// <inheritdoc />
     public string Name { get; }
+
+    /// <inheritdoc />
+    public int Level { get; }
 
     /// <inheritdoc />
     public bool IsConnected => false;

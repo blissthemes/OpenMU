@@ -130,10 +130,9 @@ public sealed class OfflinePlayerManager
     {
         await this.LogOffFromLoginServerAsync(realPlayer).ConfigureAwait(false);
 
-        // Send a close-game packet so the client exits cleanly without auto-reconnecting.
-        // DisconnectAsync will then fire PlayerDisconnected, which triggers
-        // RemovePlayerAsync (player list cleanup) and OnPlayerDisconnectedAsync (dispose).
-        await realPlayer.InvokeViewPlugInAsync<ILogoutPlugIn>(p => p.LogoutAsync(LogoutType.CloseGame)).ConfigureAwait(false);
+        // Back to server/login select (not CloseGame): the client keeps running and can reclaim later.
+        // DisconnectAsync then fires PlayerDisconnected → RemovePlayerAsync / dispose.
+        await realPlayer.InvokeViewPlugInAsync<ILogoutPlugIn>(p => p.LogoutAsync(LogoutType.BackToServerSelection)).ConfigureAwait(false);
 
         await realPlayer.DisconnectAsync().ConfigureAwait(false);
     }

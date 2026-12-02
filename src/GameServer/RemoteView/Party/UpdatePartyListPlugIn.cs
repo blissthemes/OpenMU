@@ -58,6 +58,10 @@ public class UpdatePartyListPlugIn : IUpdatePartyListPlugIn
                 partyMemberBlock.MapId = (byte)(partyMember.CurrentMap?.MapId ?? 0);
                 partyMemberBlock.PositionX = partyMember.Position.X;
                 partyMemberBlock.PositionY = partyMember.Position.Y;
+
+                // Bytes 14-15 were unused padding before CurrentHealth; the level fits there
+                // without changing the packet size, and older clients simply ignore it.
+                partyMemberBlock.Level = (ushort)Math.Clamp(partyMember.Level, 0, ushort.MaxValue);
                 partyMemberBlock.CurrentHealth = partyMember.CurrentHealth;
                 partyMemberBlock.MaximumHealth = partyMember.MaximumHealth;
             }

@@ -4,6 +4,8 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
+using System.Collections.Concurrent;
+using System.Threading;
 using MUnique.OpenMU.GameLogic.Views.Party;
 
 /// <summary>
@@ -11,7 +13,8 @@ using MUnique.OpenMU.GameLogic.Views.Party;
 /// </summary>
 public sealed class PartyManager : IPartyManager
 {
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Party> _partyByCharacterName = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Party> _partyByCharacterName = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<Guid, CancellationTokenSource> _offlineSlotExpiryByCharacterId = new();
     private readonly ILogger<Party> _partyLogger;
     private readonly byte _maxPartySize;
 
@@ -64,11 +67,55 @@ public sealed class PartyManager : IPartyManager
             return;
         }
 
+        if (snapshot is OfflinePartyMember offlineSnapshot)
+        {
+            this.CancelOfflineSlotExpiry(offlineSnapshot);
+        }
+
+        // After /offlevel stop, reclaim hands leadership to the next online member.
+        var transferMaster = snapshot is OfflinePartyMember { TransferMasterOnReclaim: true };
+
         await party.ReplaceMemberAsync(snapshot, member).ConfigureAwait(false);
+
+        if (transferMaster)
+        {
+            var nextLeader = party.PartyList.FirstOrDefault(m => !ReferenceEquals(m, member) && m.IsConnected);
+            if (nextLeader is not null)
+            {
+                await party.ChangeMasterAsync(nextLeader).ConfigureAwait(false);
+            }
+        }
 
         // Send the full party state to the rejoined player since they missed updates while offline.
         await member.InvokeViewPlugInAsync<IUpdatePartyListPlugIn>(p => p.UpdatePartyListAsync()).ConfigureAwait(false);
         await member.InvokeViewPlugInAsync<IPartyHealthViewPlugIn>(p => p.UpdatePartyHealthAsync()).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public void ScheduleOfflineSlotExpiry(OfflinePartyMember snapshot, TimeSpan gracePeriod)
+    {
+        if (snapshot.CharacterId == Guid.Empty || gracePeriod <= TimeSpan.Zero)
+        {
+            return;
+        }
+
+        var cts = new CancellationTokenSource();
+        if (!this._offlineSlotExpiryByCharacterId.TryAdd(snapshot.CharacterId, cts))
+        {
+            if (this._offlineSlotExpiryByCharacterId.TryRemove(snapshot.CharacterId, out var previous))
+            {
+                previous.Cancel();
+                previous.Dispose();
+            }
+
+            if (!this._offlineSlotExpiryByCharacterId.TryAdd(snapshot.CharacterId, cts))
+            {
+                cts.Dispose();
+                return;
+            }
+        }
+
+        _ = this.ExpireOfflineSlotAfterDelayAsync(snapshot, gracePeriod, cts);
     }
 
     /// <inheritdoc />
@@ -78,6 +125,59 @@ public sealed class PartyManager : IPartyManager
     /// <inheritdoc />
     void IPartyManager.UntrackMembership(string characterName)
         => this._partyByCharacterName.TryRemove(characterName, out _);
+
+    private void CancelOfflineSlotExpiry(OfflinePartyMember snapshot)
+    {
+        if (snapshot.CharacterId == Guid.Empty)
+        {
+            return;
+        }
+
+        if (this._offlineSlotExpiryByCharacterId.TryRemove(snapshot.CharacterId, out var cts))
+        {
+            cts.Cancel();
+            cts.Dispose();
+        }
+    }
+
+    private async Task ExpireOfflineSlotAfterDelayAsync(OfflinePartyMember snapshot, TimeSpan gracePeriod, CancellationTokenSource cts)
+    {
+        try
+        {
+            await Task.Delay(gracePeriod, cts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        finally
+        {
+            if (this._offlineSlotExpiryByCharacterId.TryRemove(snapshot.CharacterId, out var removed) && !ReferenceEquals(removed, cts))
+            {
+                // A newer timer replaced this one.
+                removed.Dispose();
+            }
+
+            cts.Dispose();
+        }
+
+        if (cts.IsCancellationRequested || snapshot.Party is not { } party)
+        {
+            return;
+        }
+
+        // Still the reserved offline slot → player never entered that character in time.
+        if (!party.PartyList.Contains(snapshot))
+        {
+            return;
+        }
+
+        this._partyLogger.LogInformation(
+            "Removing offline party slot for {Name} after {Seconds}s without character enter.",
+            snapshot.Name,
+            gracePeriod.TotalSeconds);
+        await party.KickMySelfAsync(snapshot).ConfigureAwait(false);
+    }
 
     /// <summary>
     /// A snapshot with a known character id only belongs to that character, so another character

@@ -32,5 +32,6 @@ Length: 24 Bytes
 | 11 | 1 | Byte |  | MapId |
 | 12 | 1 | Byte |  | PositionX |
 | 13 | 1 | Byte |  | PositionY |
+| 14 | 2 | ShortLittleEndian |  | Level |
 | 16 | 4 | IntegerLittleEndian |  | CurrentHealth |
 | 20 | 4 | IntegerLittleEndian |  | MaximumHealth |

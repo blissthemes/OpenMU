@@ -23,6 +23,14 @@ public interface IPartyManager
     ValueTask OnMemberReconnectedAsync(IPartyMember member);
 
     /// <summary>
+    /// After an offline-level session is stopped, keeps the reserved party slot only briefly.
+    /// If the character does not enter the world within <paramref name="gracePeriod"/>, the snapshot is kicked.
+    /// </summary>
+    /// <param name="snapshot">The offline party snapshot created when the ghost stopped.</param>
+    /// <param name="gracePeriod">How long to wait for the player to enter the character.</param>
+    void ScheduleOfflineSlotExpiry(OfflinePartyMember snapshot, TimeSpan gracePeriod);
+
+    /// <summary>
     /// Registers that a character belongs to a party. Called by <see cref="Party"/> internally
     /// when members are added, replaced, or removed.
     /// </summary>

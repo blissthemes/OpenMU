@@ -35,6 +35,11 @@ public interface IPartyMember : IWorldObserver, IObservable, IIdentifiable, ILoc
     string Name { get; }
 
     /// <summary>
+    /// Gets the character level (without the master level).
+    /// </summary>
+    int Level { get; }
+
+    /// <summary>
     /// Gets a value indicating whether the member is currently connected to the game.
     /// </summary>
     bool IsConnected { get; }

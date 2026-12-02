@@ -255,10 +255,37 @@ public class OfflinePlayer : Player
     }
 
     /// <summary>
+    /// How long a reserved party slot survives after the offline session stops without the
+    /// character entering the world (e.g. reclaim login stays on character select).
+    /// </summary>
+    internal static readonly TimeSpan PartySlotReclaimGracePeriod = TimeSpan.FromSeconds(20);
+
+    /// <summary>
     /// Stops the offline player and removes it from the world.
     /// </summary>
+    /// <remarks>
+    /// Party membership is reserved with <see cref="Party.LeaveTemporarilyAsync"/> before disconnect
+    /// so reclaim can rejoin. If the character is not entered within
+    /// <see cref="PartySlotReclaimGracePeriod"/>, the reserved slot is kicked.
+    /// </remarks>
     public virtual async ValueTask StopAsync()
     {
+        if (this.Party is { } party)
+        {
+            var characterId = this.SelectedCharacter?.Id ?? Guid.Empty;
+            var characterName = this.Name;
+            await party.LeaveTemporarilyAsync(this).ConfigureAwait(false);
+            var snapshot = party.PartyList.OfType<OfflinePartyMember>()
+                .FirstOrDefault(m =>
+                    (characterId != Guid.Empty && m.CharacterId == characterId)
+                    || string.Equals(m.Name, characterName, StringComparison.Ordinal));
+            if (snapshot is not null)
+            {
+                snapshot.TransferMasterOnReclaim = snapshot.WasPartyMaster;
+                this.GameContext.PartyManager.ScheduleOfflineSlotExpiry(snapshot, PartySlotReclaimGracePeriod);
+            }
+        }
+
         await this.DisconnectAsync().ConfigureAwait(false);
     }
 
