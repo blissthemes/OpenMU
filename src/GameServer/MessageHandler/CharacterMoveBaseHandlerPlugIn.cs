@@ -1,4 +1,4 @@
-﻿// <copyright file="CharacterMoveBaseHandlerPlugIn.cs" company="MUnique">
+// <copyright file="CharacterMoveBaseHandlerPlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -55,7 +55,10 @@ internal abstract class CharacterMoveBaseHandlerPlugIn : IPacketHandlerPlugIn
             }
 
             player.Logger.LogDebug("Ignored client InstantMove for {Player}", player);
-            await player.MoveAsync(player.Position).ConfigureAwait(false);
+
+            // Do not MoveAsync(same position): Instant ObjectMoved still reaches the caster and
+            // MuMain ReceiveMovePosition calls SetPlayerStop, which clears in-progress skill
+            // swings (e.g. Twisting Slash UseSkillWarrior sends InstantMove every cast).
             return;
         }
 
