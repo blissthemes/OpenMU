@@ -23,4 +23,11 @@ public interface IScheduledPlugIn
     /// <param name="gameContext">The game context.</param>
     /// <returns><c>true</c>, if the plugin runs on this game server according to its schedule.</returns>
     bool IsScheduledOn(IGameContext gameContext) => true;
+
+    /// <summary>
+    /// Determines whether a run is currently in progress on the game server which owns the specified context.
+    /// </summary>
+    /// <param name="gameContext">The game context.</param>
+    /// <returns><c>true</c>, if the event is running there right now.</returns>
+    bool IsRunningOn(IGameContext gameContext) => false;
 }

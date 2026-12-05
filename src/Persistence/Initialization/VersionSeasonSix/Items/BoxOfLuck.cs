@@ -41,6 +41,11 @@ internal class BoxOfLuck : InitializerBase
         this.CreateFireCracker();
         this.CreateCherryBlossomBox();
         this.CreateGameMasterPresentBox();
+
+        // ProMU owner table: replace stock open contents for Luck/Heart/Silver/Gold/Heaven/Christmas Star
+        // and register map-wide 0.3% monster bands (same as mandatory update plug-in).
+        PromuEventBoxDrops.ApplyBoxOpenTables(this.Context, this.GameConfiguration);
+        PromuEventBoxDrops.ApplyMonsterMapDropGroups(this.Context, this.GameConfiguration, registerAsDefaults: true);
     }
 
     /// <summary>

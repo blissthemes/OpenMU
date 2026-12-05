@@ -262,13 +262,8 @@ internal class InvasionMobsInitialization : Version095d.InvasionMobsInitializati
             };
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
 
-            var itemDrop = this.Context.CreateNew<DropItemGroup>();
-            itemDrop.Chance = 1.0;
-            itemDrop.Description = LocalizedString.FromResource(() => DropGroupDescriptions.JewelOfBlessFromWhiteWizard);
-            itemDrop.Monster = monster;
-            itemDrop.PossibleItems.Add(this.GameConfiguration.Items.First(item => item.Number == ItemConstants.JewelOfBless.Number && item.Group == ItemConstants.JewelOfBless.Group));
-            monster.DropItemGroups.Add(itemDrop);
-            this.GameConfiguration.DropItemGroups.Add(itemDrop);
+            // Drop groups for WW / ogres are applied once below via PromuEventBoxDrops
+            // (Wizard's Ring 100% on boss; ogre 80% shared pool). Stock Bless/Ring groups removed.
         }
 
         // Destructive Ogre Soldier (136)
@@ -301,14 +296,6 @@ internal class InvasionMobsInitialization : Version095d.InvasionMobsInitializati
                 { Stats.FireResistance, 7 },
             };
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
-
-            var itemDrop = this.Context.CreateNew<DropItemGroup>();
-            itemDrop.Chance = 0.8;
-            itemDrop.Description = LocalizedString.FromResource(() => DropGroupDescriptions.WizardsRingFromDestructiveOgreSoldier);
-            itemDrop.Monster = monster;
-            itemDrop.PossibleItems.Add(this.GameConfiguration.Items.First(item => item.Number == ItemConstants.WizardsRing.Number && item.Group == ItemConstants.WizardsRing.Group));
-            monster.DropItemGroups.Add(itemDrop);
-            this.GameConfiguration.DropItemGroups.Add(itemDrop);
         }
 
         // Destructive Ogre Archer (137)
@@ -341,14 +328,8 @@ internal class InvasionMobsInitialization : Version095d.InvasionMobsInitializati
                 { Stats.FireResistance, 8 },
             };
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
-
-            var itemDrop = this.Context.CreateNew<DropItemGroup>();
-            itemDrop.Chance = 0.8;
-            itemDrop.Description = LocalizedString.FromResource(() => DropGroupDescriptions.WizardsRingFromDestructiveOgreArcher);
-            itemDrop.Monster = monster;
-            itemDrop.PossibleItems.Add(this.GameConfiguration.Items.First(item => item.Number == ItemConstants.WizardsRing.Number && item.Group == ItemConstants.WizardsRing.Group));
-            monster.DropItemGroups.Add(itemDrop);
-            this.GameConfiguration.DropItemGroups.Add(itemDrop);
         }
+
+        Items.PromuEventBoxDrops.ApplyWhiteWizardInvasionDrops(this.Context, this.GameConfiguration);
     }
 }

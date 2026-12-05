@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameLogic.PlugIns.PeriodicTasks;
 using System.Globalization;
 using System.Reflection;
 using System.Resources;
+using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
@@ -36,6 +37,31 @@ public static class UpcomingEvents
             .Where(e => e.StartsAtUtc is { } start && start - utcNow <= timeSpan)
             .Select(e => (e.Name, e.StartsAtUtc!.Value))
             .OrderBy(e => e.Value)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Gets the schedule of the events of a game server, as the players see it in the event timer:
+    /// the running events first, then the others by their next start.
+    /// </summary>
+    /// <param name="gameContext">The game context of the server.</param>
+    /// <param name="utcNow">The current time, in UTC.</param>
+    /// <param name="culture">The culture of the names.</param>
+    /// <param name="maximumCount">The maximum number of events.</param>
+    /// <returns>The events of the schedule.</returns>
+    public static IReadOnlyList<EventScheduleEntry> GetSchedule(IGameContext gameContext, DateTime utcNow, CultureInfo culture, int maximumCount)
+    {
+        return gameContext.PlugInManager.GetActivePlugInsOf<IPeriodicTaskPlugIn>()
+            .OfType<IScheduledPlugIn>()
+            .Where(plugIn => plugIn.IsScheduledOn(gameContext))
+            .Select(plugIn => new EventScheduleEntry(
+                GetName(plugIn.GetType(), culture),
+                plugIn.GetNextStartUtc(utcNow, gameContext.ServerTimeZone) - utcNow,
+                plugIn.IsRunningOn(gameContext)))
+            .Where(e => e.StartsIn is not null || e.IsRunning)
+            .OrderByDescending(e => e.IsRunning)
+            .ThenBy(e => e.StartsIn ?? TimeSpan.MaxValue)
+            .Take(maximumCount)
             .ToList();
     }
 

@@ -30,6 +30,7 @@ public class DefaultDropGenerator : IDropGenerator
     private const byte DefaultMaxItemOptionLevelDrop = 3;
     private const byte MinItemOptionLevelDrop = 1;
     private const byte MaxItemOptionLevelDrop = 4;
+    private const float EventBoxAdditionalLuckChance = 0.08f;
 
     /// <summary>
     /// A re-usable list of drop item groups.
@@ -212,6 +213,19 @@ public class DefaultDropGenerator : IDropGenerator
         item.HasSkill = item.CanHaveSkill(); // every excellent item got skill
 
         this.AddRandomExcOptions(item, dropGroup);
+
+        // ProMU Star of Sacred Birth (and similar): ExcellentOptionsMaximumOptionsPerItem=1 with
+        // ExcellentOptionsAddChance=0 means "exactly one excellent option, no Luck".
+        if (dropGroup is { ExcellentOptionsMaximumOptionsPerItem: 1, ExcellentOptionsAddChance: 0f })
+        {
+            foreach (var luckLink in item.ItemOptions
+                .Where(o => object.Equals(o.ItemOption?.OptionType, ItemOptionTypes.Luck))
+                .ToList())
+            {
+                item.ItemOptions.Remove(luckLink);
+            }
+        }
+
         item.Durability = item.GetMaximumDurabilityOfOnePiece();
         return item;
     }
@@ -417,6 +431,7 @@ public class DefaultDropGenerator : IDropGenerator
         }
 
         item.Level = Math.Min(item.Level, item.Definition!.MaximumItemLevel);
+        this.TryBoostLuckForPromuEventBoxes(item, selectedGroup);
 
         return item;
     }
@@ -448,6 +463,52 @@ public class DefaultDropGenerator : IDropGenerator
                 item.ItemOptions.Add(itemOptionLink);
             }
         }
+    }
+
+    private void TryBoostLuckForPromuEventBoxes(Item item, DropItemGroup selectedGroup)
+    {
+        if (!this.ShouldBoostLuckForPromuEventGroup(selectedGroup))
+        {
+            return;
+        }
+
+        if (!this._randomizer.NextRandomBool(EventBoxAdditionalLuckChance))
+        {
+            return;
+        }
+
+        if (item.ItemOptions.Any(link => object.Equals(link.ItemOption?.OptionType, ItemOptionTypes.Luck)))
+        {
+            return;
+        }
+
+        var luckOption = item.Definition?.PossibleItemOptions
+            .Where(option => option.AddsRandomly)
+            .SelectMany(option => option.PossibleOptions)
+            .FirstOrDefault(option => object.Equals(option.OptionType, ItemOptionTypes.Luck));
+        if (luckOption is null)
+        {
+            return;
+        }
+
+        item.ItemOptions.Add(new ItemOptionLink
+        {
+            ItemOption = luckOption,
+            Level = luckOption.LevelDependentOptions.Select(o => o.Level).DefaultIfEmpty(1).SelectRandom(),
+        });
+    }
+
+    private bool ShouldBoostLuckForPromuEventGroup(DropItemGroup selectedGroup)
+    {
+        if (selectedGroup is not ItemDropItemGroup { SourceItemLevel: 3 or 5 or 6 } boxGroup)
+        {
+            return false;
+        }
+
+        var description = boxGroup.Description.ValueInNeutralLanguage;
+        return description == "ProMU Heart of Love contents"
+               || description == "ProMU Silver Medal contents"
+               || description == "ProMU Gold Medal contents";
     }
 
     private Item? GenerateRandomItem(ICollection<ItemDefinition>? possibleItems)
