@@ -46,6 +46,12 @@ public sealed record SpawnExport
     /// <summary>Gets or sets the maximum health override.</summary>
     public int? MaximumHealthOverride { get; set; }
 
+    /// <summary>Gets or sets whether the area is shown as a numbered spot on the player TAB mini-map.</summary>
+    public bool Spot { get; set; }
+
+    /// <summary>Gets or sets the number drawn on the player TAB mini-map when <see cref="Spot"/> is true.</summary>
+    public byte SpotNumber { get; set; }
+
     /// <summary>
     /// Gets or sets the <see cref="MonsterDefinition.Number"/> of the referenced monster definition.
     /// </summary>

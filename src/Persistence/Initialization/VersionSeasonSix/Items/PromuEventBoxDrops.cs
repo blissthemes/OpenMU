@@ -26,7 +26,8 @@ internal static class PromuEventBoxDrops
     internal const string MonsterDropHeartDescription = "ProMU monster drop: Heart of Love (0.3%)";
     internal const string MonsterDropSilverDescription = "ProMU monster drop: Silver Medal (0.3%)";
     internal const string MonsterDropGoldDescription = "ProMU monster drop: Gold Medal (0.3%)";
-    internal const string MonsterDropSacredBirthDescription = "ProMU monster drop: Star of Sacred Birth (0.3%)";
+    internal const string MonsterDropSacredBirthDescription = "ProMU monster drop: Star of Sacred Birth (0.1%)";
+    internal const string MonsterDropCherryBlossomDescription = "ProMU monster drop: Cherry Blossom Play-Box (0.1%)";
     private const string ObsoleteMonsterDropChristmasDescription = "ProMU monster drop: Christmas Star (0.3%)";
 
     internal const string WhiteWizardRingDescription = "ProMU Wizard's Ring from White Wizard";
@@ -38,7 +39,8 @@ internal static class PromuEventBoxDrops
     internal const string OgreZenDescription = "ProMU Destructive Ogre: Zen";
 
     private const double MonsterBandChance = 0.003;
-    private const double SacredBirthMonsterBandChance = 0.0015;
+    private const double JewelLikeMonsterBandChance = 0.001; // same as stock jewels group / Bless
+    private const double SacredBirthMonsterBandChance = JewelLikeMonsterBandChance; // Star of Sacred Birth like Bless
     private const double OgreOutcomeChance = 0.8 / 6.0;
 
     private static readonly short[] HeartArmorSets = [5, 2, 10, 0, 11, 65];
@@ -141,14 +143,15 @@ internal static class PromuEventBoxDrops
         AddArmorSets(sacredBirth, gameConfiguration, ChristmasArmorSets);
         AddWeapons(sacredBirth, gameConfiguration, ChristmasWeapons);
 
-        var heart = CreateRandomGroup(context, boxOfLuck, 3, 1.0, HeartOfLoveContentsDescription, 4, 7, ItemDropEffect.Fireworks);
+        // +5..+7; weapons always get skill (enforced in DefaultDropGenerator for these descriptions).
+        var heart = CreateRandomGroup(context, boxOfLuck, 3, 1.0, HeartOfLoveContentsDescription, 5, 7, ItemDropEffect.Fireworks);
         AddArmorSets(heart, gameConfiguration, HeartArmorSets);
         AddWeapons(heart, gameConfiguration, HeartWeapons);
 
-        var silver = CreateRandomGroup(context, boxOfLuck, 5, 1.0, SilverMedalContentsDescription, 4, 7, ItemDropEffect.FanfareSound);
+        var silver = CreateRandomGroup(context, boxOfLuck, 5, 1.0, SilverMedalContentsDescription, 5, 7, ItemDropEffect.FanfareSound);
         AddWeapons(silver, gameConfiguration, SilverWeapons);
 
-        var gold = CreateRandomGroup(context, boxOfLuck, 6, 1.0, GoldMedalContentsDescription, 4, 7, ItemDropEffect.FanfareSound);
+        var gold = CreateRandomGroup(context, boxOfLuck, 6, 1.0, GoldMedalContentsDescription, 5, 7, ItemDropEffect.FanfareSound);
         AddArmorSets(gold, gameConfiguration, GoldArmorSets);
         AddWeapons(gold, gameConfiguration, GoldWeapons);
 
@@ -185,6 +188,35 @@ internal static class PromuEventBoxDrops
         EnsureMapDrop(context, gameConfiguration, registerAsDefaults, 14, 11, 205, MonsterDropSilverDescription, boxOfLuck, 5, 12, 42);
         EnsureMapDrop(context, gameConfiguration, registerAsDefaults, 14, 11, 206, MonsterDropGoldDescription, boxOfLuck, 6, 45, 150);
         EnsureMapDrop(context, gameConfiguration, registerAsDefaults, 14, 11, 201, MonsterDropSacredBirthDescription, boxOfLuck, 1, 1, 150, SacredBirthMonsterBandChance);
+
+        // Cherry Blossom Play-Box: like Jewel of Bless — not in random pool; dedicated 0.1% map band.
+        ApplyCherryBlossomMonsterDrop(context, gameConfiguration, registerAsDefaults);
+    }
+
+    /// <summary>
+    /// Disables Cherry Blossom Play-Box in the general monster pool and adds a 0.1% map-wide band
+    /// (same chance as the stock jewels DropItemGroup that includes Jewel of Bless).
+    /// </summary>
+    public static void ApplyCherryBlossomMonsterDrop(IContext context, GameConfiguration gameConfiguration, bool registerAsDefaults)
+    {
+        var cherry = RequireItem(gameConfiguration, 14, 84);
+        cherry.DropsFromMonsters = false;
+        cherry.DropLevel = 0;
+        cherry.MaximumDropLevel = null;
+
+        EnsureMapDrop(
+            context,
+            gameConfiguration,
+            registerAsDefaults,
+            itemGroup: 14,
+            itemNumber: 84,
+            guidLevel: 200,
+            description: MonsterDropCherryBlossomDescription,
+            item: cherry,
+            itemLevel: 0,
+            minMonster: null,
+            maxMonster: null,
+            chance: JewelLikeMonsterBandChance);
     }
 
     /// <summary>
@@ -244,8 +276,8 @@ internal static class PromuEventBoxDrops
         string description,
         ItemDefinition item,
         byte itemLevel,
-        byte minMonster,
-        byte maxMonster,
+        byte? minMonster,
+        byte? maxMonster,
         double chance = MonsterBandChance)
     {
         var id = GuidHelper.CreateGuid<DropItemGroup>(itemGroup, itemNumber, guidLevel);

@@ -87,6 +87,8 @@ public sealed class MapImportApplier
             spawn.SpawnTrigger = export.SpawnTrigger;
             spawn.WaveNumber = export.WaveNumber;
             spawn.MaximumHealthOverride = export.MaximumHealthOverride;
+            spawn.Spot = export.Spot;
+            spawn.SpotNumber = export.SpotNumber;
             target.Map.MonsterSpawns.Add(spawn);
         }
     }

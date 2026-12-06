@@ -17,9 +17,33 @@ using MUnique.OpenMU.PlugIns;
 /// Base class for invasion plugins.
 /// </summary>
 /// <typeparam name="TConfiguration">The concrete configuration type.</typeparam>
-public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugIn<TConfiguration, InvasionGameServerState>, IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, ISupportCustomConfiguration<TConfiguration>
+public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugIn<TConfiguration, InvasionGameServerState>, IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, ISupportCustomConfiguration<TConfiguration>, IActiveInvasionInfoPlugIn
     where TConfiguration : PeriodicInvasionConfiguration
 {
+    /// <inheritdoc />
+    public bool TryGetActiveInvasion(IGameContext gameContext, out TimeSpan remaining, out IReadOnlyList<ushort> announcedMapIds)
+    {
+        remaining = TimeSpan.Zero;
+        announcedMapIds = Array.Empty<ushort>();
+        if (!this.IsRunningOn(gameContext))
+        {
+            return false;
+        }
+
+        // State already exists when IsRunningOn is true; lookup creates nothing new in practice.
+        var state = this.GetStateByGameContext(gameContext);
+        remaining = state.NextRunUtc - DateTime.UtcNow;
+        if (remaining < TimeSpan.Zero)
+        {
+            remaining = TimeSpan.Zero;
+        }
+
+        announcedMapIds = state.AnnouncedMapIds.Count > 0
+            ? state.AnnouncedMapIds
+            : state.MapIds.ToList();
+        return true;
+    }
+
     /// <summary>
     /// Gets the map-event type used for UI state broadcasts.
     /// Override to enable map-event state updates for a specific event type.

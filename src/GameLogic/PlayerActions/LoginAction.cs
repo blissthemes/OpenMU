@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.PlayerActions;
 
+using System.Collections.Concurrent;
 using System.Threading;
 using MUnique.OpenMU.GameLogic.LoginTickets;
 using MUnique.OpenMU.GameLogic.Views.Login;
@@ -14,6 +15,10 @@ using MUnique.OpenMU.Interfaces;
 /// </summary>
 public class LoginAction
 {
+    private static readonly ConcurrentDictionary<string, DateTime> AlreadyConnectedAttempts = new(StringComparer.OrdinalIgnoreCase);
+
+    private static readonly TimeSpan AlreadyConnectedRetryWindow = TimeSpan.FromSeconds(45);
+
     private static int _templateCounter;
 
     /// <summary>
@@ -122,6 +127,80 @@ public class LoginAction
     {
         await gameServerContext.EventPublisher.PlayerAlreadyLoggedInAsync(gameServerContext.Id, username).ConfigureAwait(false);
         await gameServerContext.EventPublisher.GameEventAsync(new AccountLoginBlockedEvent(gameServerContext.Id, DateTime.UtcNow, username)).ConfigureAwait(false);
+    }
+
+    private static void RecordAlreadyConnectedAttempt(string username)
+    {
+        AlreadyConnectedAttempts[username] = DateTime.UtcNow;
+    }
+
+    private static bool IsAlreadyConnectedRetry(string username)
+    {
+        if (!AlreadyConnectedAttempts.TryGetValue(username, out var firstAttempt))
+        {
+            return false;
+        }
+
+        if (DateTime.UtcNow - firstAttempt > AlreadyConnectedRetryWindow)
+        {
+            AlreadyConnectedAttempts.TryRemove(username, out _);
+            return false;
+        }
+
+        AlreadyConnectedAttempts.TryRemove(username, out _);
+        return true;
+    }
+
+    private static async ValueTask KickLocalAccountSessionsAsync(IGameServerContext gameServerContext, string username)
+    {
+        if (gameServerContext.OfflinePlayerManager.IsActive(username))
+        {
+            await gameServerContext.OfflinePlayerManager.StopAsync(username).ConfigureAwait(false);
+        }
+
+        var players = await gameServerContext.GetPlayersAsync().ConfigureAwait(false);
+        foreach (var existing in players.Where(p => !p.IsTemplatePlayer && string.Equals(p.Account?.LoginName, username, StringComparison.OrdinalIgnoreCase)))
+        {
+            try
+            {
+                await existing.DisconnectAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                existing.Logger.LogWarning(ex, "Could not disconnect existing session for {Username} during login retry.", username);
+            }
+        }
+    }
+
+    private async ValueTask<bool> TryLoginWithDuplicateRetryAsync(Player player, IGameServerContext gameServerContext, string username)
+    {
+        var reserved = await gameServerContext.LoginServer.TryLoginAsync(username, gameServerContext.Id).ConfigureAwait(false);
+        if (reserved || !IsAlreadyConnectedRetry(username))
+        {
+            return reserved;
+        }
+
+        player.Logger.LogInformation("Second login attempt for [{Username}] kicks the existing session and clears login registration.", username);
+        await KickLocalAccountSessionsAsync(gameServerContext, username).ConfigureAwait(false);
+        try
+        {
+            // Clear whatever GS id holds the slot (stale after reload, or offline on this GS).
+            var snapshot = await gameServerContext.LoginServer.GetSnapshotAsync().ConfigureAwait(false);
+            if (snapshot.TryGetValue(username, out var holdingServerId))
+            {
+                await gameServerContext.LoginServer.LogOffAsync(username, holdingServerId).ConfigureAwait(false);
+            }
+            else
+            {
+                await gameServerContext.LoginServer.LogOffAsync(username, gameServerContext.Id).ConfigureAwait(false);
+            }
+        }
+        catch (Exception ex)
+        {
+            player.Logger.LogWarning(ex, "Could not clear login registration before retry login for {Username}.", username);
+        }
+
+        return await gameServerContext.LoginServer.TryLoginAsync(username, gameServerContext.Id).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -247,7 +326,7 @@ public class LoginAction
                 var isTemplateOffline = offlinePlayer!.IsTemplatePlayer;
                 if (!isTemplateOffline)
                 {
-                    if (!await gameServerContext.LoginServer.TryLoginAsync(username, gameServerContext.Id).ConfigureAwait(false))
+                    if (!await this.TryLoginWithDuplicateRetryAsync(player, gameServerContext, username).ConfigureAwait(false))
                     {
                         // Classic client UX: first attempt while the ghost still holds a login slot shows
                         // AlreadyConnected and ends the offline session (party slot kept via LeaveTemporarily);
@@ -263,6 +342,7 @@ public class LoginAction
 
                         await player.GameContext.OfflinePlayerManager.StopAsync(username).ConfigureAwait(false);
                         context.Allowed = false;
+                        RecordAlreadyConnectedAttempt(username);
                         await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.AccountAlreadyConnected)).ConfigureAwait(false);
                         await NotifyAlreadyLoggedInAsync(gameServerContext, username).ConfigureAwait(false);
                         return (false, null);
@@ -299,7 +379,7 @@ public class LoginAction
             // the account while the old session was still saving, and reserve it right after the old
             // session logged off: two diverging copies of the character, and the database ended up
             // with both of them - duplicated items, and items on top of each other.
-            var reserved = await gameServerContext.LoginServer.TryLoginAsync(username, gameServerContext.Id).ConfigureAwait(false);
+            var reserved = await this.TryLoginWithDuplicateRetryAsync(player, gameServerContext, username).ConfigureAwait(false);
             if (reserved)
             {
                 // Remembered while the state change is in progress, which a disconnect waits for.
@@ -342,6 +422,7 @@ public class LoginAction
             if (!reserved && !loadedAccount.IsTemplate)
             {
                 context.Allowed = false;
+                RecordAlreadyConnectedAttempt(username);
                 await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.AccountAlreadyConnected)).ConfigureAwait(false);
                 await NotifyAlreadyLoggedInAsync(gameServerContext, username).ConfigureAwait(false);
                 return (false, null);

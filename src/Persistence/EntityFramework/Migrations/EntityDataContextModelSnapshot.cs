@@ -4067,6 +4067,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("SpawnTrigger")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("Spot")
+                        .HasColumnType("boolean");
+
+                    b.Property<byte>("SpotNumber")
+                        .HasColumnType("smallint");
+
                     b.Property<byte>("WaveNumber")
                         .HasColumnType("smallint");
 

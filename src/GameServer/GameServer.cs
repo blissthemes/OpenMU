@@ -207,6 +207,8 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
         this.ServerState = ServerState.Starting;
         try
         {
+            await this.ClearStaleLoginServerRegistrationsAsync().ConfigureAwait(false);
+
             foreach (var listener in this._listeners)
             {
                 await listener.StartAsync().ConfigureAwait(false);
@@ -250,6 +252,15 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
         this._gameContext.StopPeriodicTasks();
 
         this._logger.LogInformation("Saving all open sessions...");
+
+        foreach (var loginName in this._gameContext.OfflinePlayerManager.OfflinePlayers
+                     .Select(p => p.AccountLoginName)
+                     .Where(name => !string.IsNullOrWhiteSpace(name))
+                     .Distinct(StringComparer.OrdinalIgnoreCase)
+                     .ToList())
+        {
+            await this._gameContext.OfflinePlayerManager.StopAsync(loginName!).ConfigureAwait(false);
+        }
 
         // Because disconnecting might directly change the internal player list, we first collect all players.
         var playerList = await this._gameContext.GetPlayersAsync().ConfigureAwait(false);
@@ -616,6 +627,25 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
         }
 
         await remotePlayer.DisposeAsync().ConfigureAwait(false);
+    }
+
+    private async ValueTask ClearStaleLoginServerRegistrationsAsync()
+    {
+        try
+        {
+            var snapshot = await this.Context.LoginServer.GetSnapshotAsync().ConfigureAwait(false);
+            foreach (var (accountName, serverId) in snapshot)
+            {
+                if (serverId == this.Id)
+                {
+                    await this.Context.LoginServer.LogOffAsync(accountName, this.Id).ConfigureAwait(false);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            this._logger.LogWarning(ex, "Could not clear stale login-server registrations for game server {ServerId}.", this.Id);
+        }
     }
 
     private async ValueTask SetOfflineAtLoginServerAsync(Player player)

@@ -33,6 +33,13 @@ public class DefaultDropGenerator : IDropGenerator
     private const float EventBoxAdditionalLuckChance = 0.08f;
 
     /// <summary>
+    /// ProMU: chance that a kill rolls the chance-based drop table at all.
+    /// Stock maps sum chance groups above 1.0, so without this gate almost every kill drops something.
+    /// ~1/3 ≈ 2–3 drops per 8 kills (guaranteed monster drops still always apply).
+    /// </summary>
+    private const double PromuAnyDropChancePerKill = 1.0 / 3.0;
+
+    /// <summary>
     /// A re-usable list of drop item groups.
     /// </summary>
     private readonly List<DropItemGroup> _chanceDropGroups = new(64);
@@ -343,7 +350,8 @@ public class DefaultDropGenerator : IDropGenerator
         }
 
         // Chance based groups.
-        if (remainingDrops > 0 && this._chanceDropGroups.Count > 0)
+        if (remainingDrops > 0 && this._chanceDropGroups.Count > 0
+            && this._randomizer.NextDouble() < PromuAnyDropChancePerKill)
         {
             double totalChance = 0;
             foreach (var group in this._chanceDropGroups)
@@ -431,7 +439,7 @@ public class DefaultDropGenerator : IDropGenerator
         }
 
         item.Level = Math.Min(item.Level, item.Definition!.MaximumItemLevel);
-        this.TryBoostLuckForPromuEventBoxes(item, selectedGroup);
+        this.ApplyPromuMedalBoxRules(item, selectedGroup);
 
         return item;
     }
@@ -465,13 +473,24 @@ public class DefaultDropGenerator : IDropGenerator
         }
     }
 
-    private void TryBoostLuckForPromuEventBoxes(Item item, DropItemGroup selectedGroup)
+    private void ApplyPromuMedalBoxRules(Item item, DropItemGroup selectedGroup)
     {
-        if (!this.ShouldBoostLuckForPromuEventGroup(selectedGroup))
+        if (!this.IsPromuMedalBoxGroup(selectedGroup))
         {
             return;
         }
 
+        // Heart / Silver / Gold: every weapon/bow that can have skill always has skill.
+        if (item.CanHaveSkill())
+        {
+            item.HasSkill = true;
+        }
+
+        this.TryBoostLuckForPromuEventBoxes(item);
+    }
+
+    private void TryBoostLuckForPromuEventBoxes(Item item)
+    {
         if (!this._randomizer.NextRandomBool(EventBoxAdditionalLuckChance))
         {
             return;
@@ -498,7 +517,7 @@ public class DefaultDropGenerator : IDropGenerator
         });
     }
 
-    private bool ShouldBoostLuckForPromuEventGroup(DropItemGroup selectedGroup)
+    private bool IsPromuMedalBoxGroup(DropItemGroup selectedGroup)
     {
         if (selectedGroup is not ItemDropItemGroup { SourceItemLevel: 3 or 5 or 6 } boxGroup)
         {

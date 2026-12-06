@@ -128,6 +128,16 @@ public partial class MonsterSpawnArea : IMapArea
     /// </summary>
     public int? MaximumHealthOverride { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether this spawn area is shown on the player TAB mini-map as a numbered spot.
+    /// </summary>
+    public bool Spot { get; set; }
+
+    /// <summary>
+    /// Gets or sets the number drawn next to the spot marker on the player TAB mini-map when <see cref="Spot"/> is <c>true</c>.
+    /// </summary>
+    public byte SpotNumber { get; set; }
+
     /// <inheritdoc/>
     public override string ToString()
     {

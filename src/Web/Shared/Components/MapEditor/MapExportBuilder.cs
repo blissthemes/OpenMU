@@ -77,6 +77,8 @@ public sealed class MapExportBuilder
                 SpawnTrigger = spawn.SpawnTrigger,
                 WaveNumber = spawn.WaveNumber,
                 MaximumHealthOverride = spawn.MaximumHealthOverride,
+                Spot = spawn.Spot,
+                SpotNumber = spawn.SpotNumber,
                 MonsterNumber = spawn.MonsterDefinition?.Number ?? 0,
             });
         }
