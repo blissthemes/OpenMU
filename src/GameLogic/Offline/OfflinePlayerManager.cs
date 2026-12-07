@@ -54,6 +54,9 @@ public sealed class OfflinePlayerManager
 
         try
         {
+            // Disconnect clears MagicEffectList; keep timed buffs/effects for the ghost session.
+            var effects = OfflineEffectTransfer.Capture(realPlayer);
+
             await this.TransitionToOfflineAsync(realPlayer).ConfigureAwait(false);
 
             if (!await sentinel.InitializeAsync(loginName, characterName).ConfigureAwait(false))
@@ -61,6 +64,8 @@ public sealed class OfflinePlayerManager
                 await this.RemoveAndDisposeAsync(loginName, sentinel).ConfigureAwait(false);
                 return false;
             }
+
+            await OfflineEffectTransfer.RestoreAsync(sentinel, effects).ConfigureAwait(false);
 
             return true;
         }

@@ -68,6 +68,7 @@ public class AddElfSoldierBuffPlugIn : UpdatePlugInBase
             buffEffect.Name = "Elf Soldier Buff";
             buffEffect.InformObservers = true;
             buffEffect.StopByDeath = true;
+            buffEffect.SendDuration = true;
 
             // Duration: 60 minutes
             buffEffect.Duration = context.CreateNew<PowerUpDefinitionValue>();

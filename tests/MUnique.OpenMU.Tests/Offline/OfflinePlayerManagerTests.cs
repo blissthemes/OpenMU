@@ -97,6 +97,42 @@ public class OfflinePlayerManagerTests
     }
 
     /// <summary>
+    /// Tests that active timed magic effects (e.g. Shadow Phantom) survive the transition to offline leveling.
+    /// </summary>
+    [Test]
+    public async ValueTask StartAsync_TransfersActiveMagicEffectsAsync()
+    {
+        var manager = new OfflinePlayerManager();
+        var realPlayer = await this.CreatePlayerWithPersistedAccountAsync().ConfigureAwait(false);
+        realPlayer.TryAddMoney(1_000_000);
+        realPlayer.Attributes![Stats.Level] = 100;
+
+        const short elfSoldierBuff = 3;
+        var definition = new Persistence.BasicModel.MagicEffectDefinition
+        {
+            Number = elfSoldierBuff,
+            Name = "Elf Soldier Buff",
+            InformObservers = true,
+            StopByDeath = true,
+            SendDuration = true,
+        };
+        var effect = new MagicEffect(
+            TimeSpan.FromMinutes(40),
+            definition,
+            new MagicEffect.ElementWithTarget(new SimpleElement(98, AggregateType.AddRaw), Stats.GreaterDamageBonus));
+        await realPlayer.MagicEffectList.AddEffectAsync(effect).ConfigureAwait(false);
+        Assert.That(realPlayer.MagicEffectList.ContainsEffect(elfSoldierBuff), Is.True);
+
+        var result = await manager.StartAsync(realPlayer, TestUserLoginName).ConfigureAwait(false);
+
+        Assert.That(result, Is.True);
+        Assert.That(manager.TryGetPlayer(TestUserLoginName, out var offline), Is.True);
+        Assert.That(offline!.MagicEffectList.ContainsEffect(elfSoldierBuff), Is.True);
+        Assert.That(offline.MagicEffectList.TryGetEffect(elfSoldierBuff, out var restored), Is.True);
+        Assert.That(restored!.TimeLeft, Is.GreaterThan(TimeSpan.FromMinutes(39)));
+    }
+
+    /// <summary>
     /// Creates a player whose account is stored in the in-memory repository,
     /// so that <see cref="OfflinePlayer.InitializeAsync"/> can find it.
     /// </summary>

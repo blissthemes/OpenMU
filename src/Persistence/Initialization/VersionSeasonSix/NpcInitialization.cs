@@ -128,6 +128,8 @@ internal partial class NpcInitialization : Version095d.NpcInitialization
             buffEffect.Name = LocalizedString.FromResource(() => MagicEffectNames.ElfSoldierBuff);
             buffEffect.InformObservers = true;
             buffEffect.StopByDeath = true;
+            // ProMU: show remaining time on the client buff tooltip (original GMO hid NPC buff times).
+            buffEffect.SendDuration = true;
 
             // Duration: 60 minutes
             buffEffect.Duration = this.Context.CreateNew<PowerUpDefinitionValue>();

@@ -43,9 +43,11 @@ internal static class PromuEventBoxDrops
     private const double SacredBirthMonsterBandChance = JewelLikeMonsterBandChance; // Star of Sacred Birth like Bless
     private const double OgreOutcomeChance = 0.8 / 6.0;
 
-    private static readonly short[] HeartArmorSets = [5, 2, 10, 0, 11, 65];
+    // Armor set numbers (helm/armor/pants/gloves/boots share the number). Use stock set ids
+    // (e.g. Violent Wind = 39), never Lucky* numbers (65 = Lucky Violent Wind, MaxLevel clamps to +0).
+    private static readonly short[] HeartArmorSets = [5, 2, 10, 0, 11, 39];
     private static readonly short[] GoldArmorSets = [4, 12, 8, 59, 40, 7, 9, 25, 13];
-    private static readonly short[] ChristmasArmorSets = [5, 2, 10, 11, 4, 0, 6, 12, 8, 7, 9, 25, 13, 65, 59, 40];
+    private static readonly short[] ChristmasArmorSets = [5, 2, 10, 11, 4, 0, 6, 12, 8, 7, 9, 25, 13, 39, 59, 40];
 
     private static readonly (byte Group, short Number)[] HeartWeapons =
     [
